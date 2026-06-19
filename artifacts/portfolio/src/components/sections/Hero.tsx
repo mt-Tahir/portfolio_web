@@ -1,327 +1,394 @@
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Mail, Sparkles, Code2, Brain, Cpu } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { ArrowRight, Mail, Sparkles, Code2, Brain, Cpu, Zap, Globe } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
-const ROLES = [
-  "AI Engineer",
-  "Software Developer",
-  "ML Specialist",
-  "Web Developer",
-  "Automation Expert",
-];
+/* ── Typed cycling text ─────────────────────────────────────────────── */
+const ROLES = ["AI Engineer", "Software Developer", "ML Specialist", "Web Developer", "Automation Expert"];
 
 function TypedText() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayed, setDisplayed] = useState("");
+  const [idx, setIdx] = useState(0);
+  const [chars, setChars] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [pause, setPause] = useState(false);
 
   useEffect(() => {
-    if (paused) {
-      const t = setTimeout(() => setPaused(false), 1400);
-      return () => clearTimeout(t);
-    }
-    const current = ROLES[roleIndex];
+    if (pause) { const t = setTimeout(() => { setPause(false); }, 1200); return () => clearTimeout(t); }
+    const full = ROLES[idx];
     if (!deleting) {
-      if (displayed.length < current.length) {
-        const t = setTimeout(() => setDisplayed(current.slice(0, displayed.length + 1)), 70);
-        return () => clearTimeout(t);
-      } else {
-        setPaused(true);
-        setDeleting(true);
-      }
+      if (chars.length < full.length) { const t = setTimeout(() => setChars(full.slice(0, chars.length + 1)), 65); return () => clearTimeout(t); }
+      setPause(true); setDeleting(true);
     } else {
-      if (displayed.length > 0) {
-        const t = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 40);
-        return () => clearTimeout(t);
-      } else {
-        setDeleting(false);
-        setRoleIndex((prev) => (prev + 1) % ROLES.length);
-      }
+      if (chars.length > 0) { const t = setTimeout(() => setChars(chars.slice(0, -1)), 35); return () => clearTimeout(t); }
+      setDeleting(false); setIdx(p => (p + 1) % ROLES.length);
     }
-  }, [displayed, deleting, roleIndex, paused]);
+  }, [chars, deleting, idx, pause]);
 
   return (
-    <span className="gradient-text">
-      {displayed}
-      <span className="animate-pulse text-primary">|</span>
+    <span className="gradient-text font-extrabold">
+      {chars}<motion.span animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.8, repeat: Infinity }} className="text-primary">|</motion.span>
     </span>
   );
 }
 
+/* ── Count-up ────────────────────────────────────────────────────────── */
 function CountUp({ target, suffix = "" }: { target: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const started = useRef(false);
-
+  const [n, setN] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const done = useRef(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started.current) {
-          started.current = true;
-          let start = 0;
-          const step = Math.ceil(target / 40);
-          const interval = setInterval(() => {
-            start += step;
-            if (start >= target) {
-              setCount(target);
-              clearInterval(interval);
-            } else {
-              setCount(start);
-            }
-          }, 40);
-        }
-      },
-      { threshold: 0.5 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !done.current) {
+        done.current = true;
+        let v = 0; const step = Math.max(1, Math.ceil(target / 50));
+        const id = setInterval(() => { v = Math.min(v + step, target); setN(v); if (v >= target) clearInterval(id); }, 30);
+      }
+    }, { threshold: 0.5 });
+    if (ref.current) io.observe(ref.current);
+    return () => io.disconnect();
   }, [target]);
+  return <span ref={ref}>{n}{suffix}</span>;
+}
 
+/* ── Orbiting particle ──────────────────────────────────────────────── */
+function OrbitDot({ radius, duration, delay, size, color }: { radius: number; duration: number; delay: number; size: number; color: string }) {
   return (
-    <div ref={ref} className="text-3xl md:text-4xl font-extrabold text-foreground">
-      {count}{suffix}
-    </div>
+    <motion.div
+      className="absolute left-1/2 top-1/2 rounded-full pointer-events-none"
+      style={{ width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, background: color, boxShadow: `0 0 ${size * 3}px ${color}` }}
+      animate={{ rotate: 360 }}
+      transition={{ duration, repeat: Infinity, ease: "linear", delay }}
+      transformTemplate={(_v, generated) => `${generated} translateX(${radius}px)`}
+    />
   );
 }
 
-const floatingBadges = [
-  { icon: Brain, label: "AI / ML", color: "from-cyan-500/20 to-blue-500/20 border-cyan-500/30", x: "-110%", y: "10%", delay: 0 },
-  { icon: Code2, label: "React & Next.js", color: "from-purple-500/20 to-violet-500/20 border-purple-500/30", x: "110%", y: "20%", delay: 0.2 },
-  { icon: Cpu, label: ".NET / WPF", color: "from-blue-500/20 to-indigo-500/20 border-blue-500/30", x: "-95%", y: "75%", delay: 0.4 },
-  { icon: Sparkles, label: "Gen AI / LLMs", color: "from-pink-500/20 to-purple-500/20 border-pink-500/30", x: "100%", y: "72%", delay: 0.6 },
+/* ── Floating badge ─────────────────────────────────────────────────── */
+const BADGES = [
+  { icon: Brain,  label: "AI / ML",        pos: { top: "8%",  left: "-130px" }, color: "from-cyan-500/10 to-blue-600/10 border-cyan-500/25", delay: 0.9 },
+  { icon: Code2,  label: "React & Next",   pos: { top: "12%", right: "-140px" }, color: "from-violet-500/10 to-purple-600/10 border-violet-400/25", delay: 1.1 },
+  { icon: Globe,  label: "Web Dev",        pos: { bottom: "22%", left: "-120px" }, color: "from-blue-500/10 to-indigo-600/10 border-blue-400/25", delay: 1.3 },
+  { icon: Sparkles, label: "Gen AI / LLMs", pos: { bottom: "18%", right: "-130px" }, color: "from-pink-500/10 to-rose-600/10 border-pink-400/25", delay: 1.5 },
+  { icon: Cpu,    label: ".NET Desktop",   pos: { top: "50%",  left: "-145px" }, color: "from-emerald-500/10 to-teal-600/10 border-emerald-400/25", delay: 1.7 },
+  { icon: Zap,    label: "Automation",     pos: { top: "50%",  right: "-135px" }, color: "from-amber-500/10 to-orange-600/10 border-amber-400/25", delay: 1.9 },
 ];
 
+/* ── Canvas particles ───────────────────────────────────────────────── */
+function ParticleCanvas() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const anim = useRef<number>();
+
+  const run = useCallback(() => {
+    const c = ref.current; if (!c) return;
+    const ctx = c.getContext("2d")!;
+    const W = c.width = c.offsetWidth;
+    const H = c.height = c.offsetHeight;
+    const dots = Array.from({ length: 55 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+      r: Math.random() * 1.8 + 0.4,
+      a: Math.random(),
+    }));
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      dots.forEach(d => {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0) d.x = W; if (d.x > W) d.x = 0;
+        if (d.y < 0) d.y = H; if (d.y > H) d.y = 0;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,188,212,${d.a * 0.5})`;
+        ctx.fill();
+      });
+      // connection lines
+      for (let i = 0; i < dots.length; i++) {
+        for (let j = i + 1; j < dots.length; j++) {
+          const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 110) {
+            ctx.beginPath();
+            ctx.moveTo(dots[i].x, dots[i].y);
+            ctx.lineTo(dots[j].x, dots[j].y);
+            ctx.strokeStyle = `rgba(0,188,212,${(1 - dist / 110) * 0.12})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      anim.current = requestAnimationFrame(draw);
+    };
+    draw();
+  }, []);
+
+  useEffect(() => {
+    run();
+    const ro = new ResizeObserver(run);
+    if (ref.current) ro.observe(ref.current);
+    return () => { if (anim.current) cancelAnimationFrame(anim.current); ro.disconnect(); };
+  }, [run]);
+
+  return <canvas ref={ref} className="absolute inset-0 w-full h-full" />;
+}
+
+/* ── Main Hero ───────────────────────────────────────────────────────── */
 export function Hero() {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const springX = useSpring(mouseX, { stiffness: 60, damping: 20 });
-  const springY = useSpring(mouseY, { stiffness: 60, damping: 20 });
-  const rotateY = useTransform(springX, [-300, 300], [-8, 8]);
-  const rotateX = useTransform(springY, [-300, 300], [8, -8]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left - rect.width / 2);
-    mouseY.set(e.clientY - rect.top - rect.height / 2);
-  };
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
+  const sx = useSpring(mouseX, { stiffness: 50, damping: 18 });
+  const sy = useSpring(mouseY, { stiffness: 50, damping: 18 });
+  const rotateY = useTransform(sx, [-350, 350], [-12, 12]);
+  const rotateX = useTransform(sy, [-350, 350], [10, -10]);
 
   return (
     <section id="home" className="relative min-h-screen flex items-center pt-20 overflow-hidden">
 
-      {/* Aurora background orbs - precise positions, not random */}
+      {/* Particle canvas bg */}
+      <div className="absolute inset-0 z-0 opacity-70">
+        <ParticleCanvas />
+      </div>
+
+      {/* Aurora orbs */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         <motion.div
+          className="absolute w-[700px] h-[700px] rounded-full"
+          style={{ background: "radial-gradient(circle, hsl(187 100% 42% / 0.15) 0%, transparent 65%)", top: "-15%", left: "-10%" }}
+          animate={{ scale: [1, 1.18, 1], x: [0, 30, 0], y: [0, 20, 0] }}
+          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
           className="absolute w-[600px] h-[600px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, hsl(187 100% 42% / 0.18) 0%, transparent 70%)",
-            top: "-10%", left: "-5%",
-          }}
-          animate={{ scale: [1, 1.15, 1], opacity: [0.6, 1, 0.6] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          style={{ background: "radial-gradient(circle, hsl(291 64% 42% / 0.13) 0%, transparent 65%)", top: "20%", right: "-12%" }}
+          animate={{ scale: [1, 1.22, 1], x: [0, -25, 0], y: [0, 30, 0] }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 2 }}
         />
         <motion.div
-          className="absolute w-[500px] h-[500px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, hsl(291 64% 42% / 0.16) 0%, transparent 70%)",
-            top: "30%", right: "-8%",
-          }}
-          animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.9, 0.5] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
-        <motion.div
-          className="absolute w-[400px] h-[400px] rounded-full"
-          style={{
-            background: "radial-gradient(circle, hsl(212 80% 42% / 0.14) 0%, transparent 70%)",
-            bottom: "5%", left: "30%",
-          }}
-          animate={{ scale: [1, 1.1, 1], opacity: [0.4, 0.8, 0.4] }}
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 4 }}
+          className="absolute w-[450px] h-[450px] rounded-full"
+          style={{ background: "radial-gradient(circle, hsl(212 80% 50% / 0.12) 0%, transparent 65%)", bottom: "0%", left: "25%" }}
+          animate={{ scale: [1, 1.14, 1], y: [0, -30, 0] }}
+          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 4 }}
         />
 
         {/* Dot grid */}
-        <svg className="absolute inset-0 w-full h-full opacity-[0.04]" xmlns="http://www.w3.org/2000/svg">
+        <svg className="absolute inset-0 w-full h-full opacity-[0.035]">
           <defs>
-            <pattern id="dots" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse">
-              <circle cx="1.5" cy="1.5" r="1.5" fill="currentColor" />
+            <pattern id="grid" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+              <circle cx="1.4" cy="1.4" r="1.4" fill="currentColor" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#dots)" />
+          <rect width="100%" height="100%" fill="url(#grid)" />
         </svg>
       </div>
 
-      <div className="container mx-auto px-6 lg:px-12 relative z-10 flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-20 py-12">
+      {/* Content */}
+      <div className="container mx-auto px-6 lg:px-16 relative z-10 flex flex-col-reverse lg:flex-row items-center gap-14 lg:gap-24 py-16">
 
-        {/* Left: Text */}
+        {/* ── LEFT: Text ── */}
         <div className="flex-1 text-center lg:text-left max-w-2xl mx-auto lg:mx-0">
 
-          {/* Pill badge */}
+          {/* Pill */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-primary/30 text-sm text-primary font-medium mb-6"
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-primary/30 text-sm text-primary font-semibold mb-7 cursor-default select-none"
           >
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <motion.span
+              className="w-2 h-2 rounded-full bg-primary"
+              animate={{ scale: [1, 1.5, 1], opacity: [1, 0.4, 1] }}
+              transition={{ duration: 1.6, repeat: Infinity }}
+            />
             Available for Freelance Work
           </motion.div>
 
-          {/* Headline */}
+          {/* Name */}
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-5xl md:text-6xl xl:text-7xl font-extrabold leading-[1.1] mb-4 tracking-tight"
+            initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.1 }}
+            className="text-5xl md:text-6xl xl:text-7xl font-extrabold leading-[1.08] mb-5 tracking-tight"
           >
             Hi, I'm{" "}
-            <span className="gradient-text">MT Dev</span>
+            <motion.span
+              className="gradient-text inline-block"
+              animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+              style={{ backgroundSize: "200% 200%" }}
+            >
+              MT Dev
+            </motion.span>
           </motion.h1>
 
           {/* Typed role */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-2xl md:text-3xl font-bold mb-6 h-10"
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-2xl md:text-3xl font-bold mb-7 min-h-[2.5rem]"
           >
             <TypedText />
           </motion.div>
 
           {/* Description */}
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
             className="text-base md:text-lg text-muted-foreground mb-10 leading-relaxed"
           >
-            Building AI-powered applications, desktop software, web apps, and
-            intelligent automation solutions that turn ideas into reality.
+            Building AI-powered applications, desktop software, web apps, and intelligent
+            automation solutions that turn complex ideas into reality.
           </motion.p>
 
           {/* CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-14"
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.42 }}
+            className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-14"
           >
-            <a
+            <motion.a
               href="#projects"
               data-testid="button-view-projects"
-              className="group relative inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-white overflow-hidden shadow-lg shadow-primary/25 transition-all duration-300 hover:scale-105 hover:shadow-primary/40"
-              style={{ background: "linear-gradient(135deg, hsl(212 80% 42%), hsl(187 100% 42%))" }}
+              whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.97 }}
+              className="group relative inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-white overflow-hidden"
+              style={{ background: "linear-gradient(135deg, hsl(212 80% 42%), hsl(187 100% 45%), hsl(212 80% 42%))", backgroundSize: "200% 100%", boxShadow: "0 4px 30px hsl(187 100% 42% / 0.35)" }}
             >
-              <span className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <motion.span
+                className="absolute inset-0 opacity-0 group-hover:opacity-100"
+                style={{ background: "linear-gradient(135deg, hsl(187 100% 45%), hsl(291 64% 42%))" }}
+                transition={{ duration: 0.3 }}
+              />
               <span className="relative">View Projects</span>
-              <ArrowRight size={18} className="relative group-hover:translate-x-1 transition-transform" />
-            </a>
-            <a
+              <ArrowRight size={18} className="relative group-hover:translate-x-1.5 transition-transform duration-200" />
+            </motion.a>
+            <motion.a
               href="#contact"
               data-testid="button-contact"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold border border-border bg-background/50 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:border-primary/50 hover:bg-primary/5"
+              whileHover={{ scale: 1.06, borderColor: "hsl(187 100% 42%)" }} whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold border border-border bg-background/40 backdrop-blur-sm transition-colors duration-300 hover:bg-primary/8"
             >
               <Mail size={18} />
               <span>Contact Me</span>
-            </a>
+            </motion.a>
           </motion.div>
 
           {/* Stats */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.55 }}
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.55 }}
             className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t border-border/40"
           >
             {[
-              { value: 5, suffix: "+", label: "Years Experience" },
+              { value: 5, suffix: "+", label: "Years Exp." },
               { value: 50, suffix: "+", label: "Projects Done" },
               { value: 20, suffix: "+", label: "Happy Clients" },
               { value: 15, suffix: "+", label: "Technologies" },
-            ].map((stat, i) => (
-              <div key={i} className="text-center lg:text-left">
-                <CountUp target={stat.value} suffix={stat.suffix} />
-                <div className="text-xs text-muted-foreground mt-1 font-medium uppercase tracking-wider">{stat.label}</div>
-              </div>
+            ].map((s, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 + i * 0.08 }}
+                className="text-center lg:text-left group"
+              >
+                <div className="text-3xl md:text-4xl font-extrabold text-foreground group-hover:gradient-text transition-all duration-300">
+                  <CountUp target={s.value} suffix={s.suffix} />
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 font-semibold uppercase tracking-wider">{s.label}</div>
+              </motion.div>
             ))}
           </motion.div>
         </div>
 
-        {/* Right: Photo with 3D tilt + floating badges */}
+        {/* ── RIGHT: Photo ── */}
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
+          initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.25 }}
           className="relative flex-shrink-0 flex items-center justify-center"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
+          style={{ width: 380, height: 420 }}
+          onMouseMove={e => {
+            const r = e.currentTarget.getBoundingClientRect();
+            mouseX.set(e.clientX - r.left - r.width / 2);
+            mouseY.set(e.clientY - r.top - r.height / 2);
+          }}
+          onMouseLeave={() => { mouseX.set(0); mouseY.set(0); }}
         >
           {/* Floating badges */}
-          {floatingBadges.map((badge, i) => {
-            const Icon = badge.icon;
+          {BADGES.map((b, i) => {
+            const Icon = b.icon;
             return (
               <motion.div
                 key={i}
-                className={`absolute hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl glass bg-gradient-to-br ${badge.color} border text-xs font-semibold whitespace-nowrap z-20`}
-                style={{ left: badge.x, top: badge.y }}
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
+                className={`absolute hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl glass bg-gradient-to-br ${b.color} border text-xs font-semibold whitespace-nowrap z-20 cursor-default`}
+                style={b.pos}
+                initial={{ opacity: 0, scale: 0.6, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: [0, -7, 0] }}
                 transition={{
-                  opacity: { delay: 0.8 + badge.delay, duration: 0.4 },
-                  scale: { delay: 0.8 + badge.delay, duration: 0.4 },
-                  y: { delay: badge.delay, duration: 3.5, repeat: Infinity, ease: "easeInOut" },
+                  opacity: { delay: b.delay, duration: 0.4 },
+                  scale: { delay: b.delay, duration: 0.4, type: "spring", stiffness: 200 },
+                  y: { delay: b.delay + 0.4, duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" },
                 }}
+                whileHover={{ scale: 1.08, transition: { duration: 0.15 } }}
               >
-                <Icon size={14} className="text-primary" />
-                {badge.label}
+                <Icon size={13} className="text-primary flex-shrink-0" />
+                {b.label}
               </motion.div>
             );
           })}
 
-          {/* 3D tilt card */}
-          <motion.div
-            style={{ rotateY, rotateX, transformStyle: "preserve-3d" }}
-            className="relative"
-          >
-            {/* Outer glow ring */}
+          {/* 3D tilt wrapper */}
+          <motion.div style={{ rotateY, rotateX, transformStyle: "preserve-3d" }} className="relative">
+
+            {/* Outer halo glow */}
             <motion.div
-              className="absolute inset-0 rounded-full blur-2xl"
-              style={{ background: "linear-gradient(135deg, hsl(187 100% 42% / 0.4), hsl(291 64% 42% / 0.3))" }}
-              animate={{ scale: [1, 1.08, 1], opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute inset-[-20px] rounded-full blur-3xl pointer-events-none"
+              style={{ background: "conic-gradient(from 0deg, hsl(187 100% 42% / 0.3), hsl(291 64% 42% / 0.2), hsl(212 80% 42% / 0.25), hsl(187 100% 42% / 0.3))" }}
+              animate={{ rotate: [0, 360] }}
+              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
             />
 
-            {/* Animated spinning gradient border */}
-            <div className="relative w-64 h-64 md:w-80 md:h-80 p-[3px] rounded-full"
-              style={{ background: "linear-gradient(135deg, hsl(187 100% 42%), hsl(291 64% 42%), hsl(212 80% 42%), hsl(187 100% 42%))", backgroundSize: "300% 300%" }}
+            {/* Ring 1: fast conic spin */}
+            <motion.div
+              className="absolute inset-[-6px] rounded-full"
+              style={{ background: "conic-gradient(from 0deg, hsl(187 100% 42%), hsl(291 64% 42%), hsl(212 80% 42%), transparent, hsl(187 100% 42%))", padding: "3px" }}
+              animate={{ rotate: 360 }}
+              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
             >
-              <motion.div
-                className="absolute inset-0 rounded-full"
-                style={{ background: "conic-gradient(from 0deg, hsl(187 100% 42%), hsl(291 64% 42%), hsl(212 80% 42%), hsl(187 100% 42%))" }}
-                animate={{ rotate: 360 }}
-                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-              />
-              <div className="relative w-full h-full rounded-full bg-background overflow-hidden z-10 border-4 border-background">
-                <img
-                  src="/profile.png"
-                  alt="MT Dev Profile"
-                  className="w-full h-full object-cover object-top"
-                  data-testid="img-profile"
-                />
-              </div>
+              <div className="w-full h-full rounded-full bg-background" />
+            </motion.div>
+
+            {/* Ring 2: counter-spin dashed */}
+            <motion.div
+              className="absolute inset-[-16px] rounded-full border-2 border-dashed border-primary/20"
+              animate={{ rotate: -360 }}
+              transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
+            />
+
+            {/* Ring 3: orbiting dots */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <OrbitDot radius={155} duration={6} delay={0} size={8} color="hsl(187 100% 55%)" />
+              <OrbitDot radius={155} duration={6} delay={3} size={6} color="hsl(291 64% 60%)" />
+              <OrbitDot radius={170} duration={9} delay={1.5} size={5} color="hsl(212 80% 60%)" />
+              <OrbitDot radius={170} duration={9} delay={6}   size={7} color="hsl(187 100% 65%)" />
             </div>
 
-            {/* Online badge */}
+            {/* Profile image */}
+            <div className="relative w-64 h-64 md:w-72 md:h-72 rounded-full overflow-hidden border-4 border-background z-10 shadow-2xl">
+              <motion.img
+                src="/profile.png"
+                alt="MT Dev"
+                className="w-full h-full object-cover object-top"
+                data-testid="img-profile"
+                whileHover={{ scale: 1.06 }}
+                transition={{ duration: 0.4 }}
+              />
+              {/* Shimmer overlay */}
+              <motion.div
+                className="absolute inset-0 rounded-full pointer-events-none"
+                style={{ background: "linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%)" }}
+                animate={{ x: ["-100%", "200%"] }}
+                transition={{ duration: 3.5, repeat: Infinity, repeatDelay: 2, ease: "easeInOut" }}
+              />
+            </div>
+
+            {/* "Open to Work" badge */}
             <motion.div
-              className="absolute bottom-4 right-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-green-500/30 text-xs font-semibold text-green-400"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1.2, type: "spring", stiffness: 200 }}
+              className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-2 rounded-full border border-green-500/35 text-xs font-bold text-green-400 whitespace-nowrap"
+              style={{ background: "hsl(142 70% 10% / 0.85)", backdropFilter: "blur(12px)" }}
+              initial={{ opacity: 0, y: 12, scale: 0.8 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 1.4, type: "spring", stiffness: 180 }}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+              <motion.span
+                className="w-2 h-2 rounded-full bg-green-400"
+                animate={{ scale: [1, 1.6, 1], opacity: [1, 0.3, 1] }}
+                transition={{ duration: 1.4, repeat: Infinity }}
+              />
               Open to Work
             </motion.div>
           </motion.div>
@@ -330,22 +397,17 @@ export function Hero() {
 
       {/* Scroll indicator */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
+        className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground z-10"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}
       >
-        <span className="text-xs uppercase tracking-widest">Scroll</span>
-        <motion.div
-          className="w-5 h-8 rounded-full border border-border flex items-start justify-center p-1"
-          animate={{}}
-        >
+        <span className="text-[10px] uppercase tracking-[0.2em] font-semibold">Scroll</span>
+        <div className="w-5 h-8 rounded-full border border-border/60 flex items-start justify-center p-1">
           <motion.div
             className="w-1 h-2 rounded-full bg-primary"
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            animate={{ y: [0, 13, 0], opacity: [1, 0.3, 1] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
           />
-        </motion.div>
+        </div>
       </motion.div>
     </section>
   );
