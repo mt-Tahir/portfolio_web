@@ -209,7 +209,7 @@ export function Hero() {
               transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
               style={{ backgroundSize: "200% 200%" }}
             >
-              MT Dev
+              M. Tahir
             </motion.span>
           </motion.h1>
 
