@@ -1,0 +1,145 @@
+Build a modern, premium, fully responsive AI Software Developer Portfolio Website.
+
+Requirements:
+
+1. Design:
+
+* Dark and light mode toggle.
+* Modern glassmorphism UI.
+* Smooth animations and transitions.
+* Professional color palette (blue, purple, cyan gradients).
+* Mobile, tablet, and desktop responsive.
+* Fast loading and SEO optimized.
+
+2. Hero Section:
+
+* Large professional heading:
+  "AI & Software Developer"
+* Subheading:
+  "Building AI-powered applications, desktop software, web applications, and intelligent automation solutions."
+* Professional profile image placeholder.
+* Animated background particles.
+* Call-to-action buttons:
+
+  * View Projects
+  * Contact Me
+
+3. About Section:
+
+* Professional introduction.
+* Highlight passion for AI, software engineering, automation, and problem solving.
+* Timeline of learning and development journey.
+
+4. Skills Section:
+   Display skills with animated progress bars and icons.
+
+Programming:
+
+* Python
+* C#
+* JavaScript
+* HTML
+* CSS
+* SQL
+
+AI & Machine Learning:
+
+* PyTorch
+* TensorFlow
+* Deep Learning
+* Computer Vision
+* NLP
+* Generative AI
+* LLM Applications
+
+Web Development:
+
+* React
+* Next.js
+* Node.js
+* REST APIs
+
+Desktop Development:
+
+* .NET
+* WPF
+* WinForms
+
+Tools:
+
+* Git
+* GitHub
+* VS Code
+* Visual Studio
+* Replit
+* Docker
+
+5. Projects Section:
+   Create beautiful project cards with image placeholders.
+
+Projects:
+
+* AI Chatbot
+* AI Image Generator
+* Task Management System
+* Inventory Management Software
+* Portfolio Website
+* Deep Learning Model Project
+
+Each project should contain:
+
+* Screenshot
+* Description
+* Technologies Used
+* GitHub Button
+* Live Demo Button
+
+6. Experience Section:
+   Professional timeline layout showing:
+
+* Software Development
+* AI Development
+* Freelance Projects
+* Learning Journey
+
+7. Services Section:
+
+* AI Application Development
+* Web Development
+* Desktop Application Development
+* API Integration
+* Automation Solutions
+* Machine Learning Solutions
+
+8. Testimonials Section:
+   Modern testimonial cards with avatars.
+
+9. Contact Section:
+
+* Contact Form
+* Email
+* LinkedIn
+* GitHub
+* WhatsApp
+
+10. Footer:
+
+* Social Media Links
+* Copyright
+* Quick Navigation
+
+Technical Requirements:
+
+* Clean code structure.
+* Professional folder organization.
+* SEO meta tags.
+* Accessibility support.
+* Smooth scrolling.
+* Animated statistics counters.
+* Loading animation.
+* Reusable components.
+* Modern typography.
+* Professional icons.
+* Production-ready quality.
+
+Make the website look like a premium portfolio of an experienced AI Engineer and Software Developer. Generate all HTML, CSS, JavaScript, components, animations, and responsive design automatically.
