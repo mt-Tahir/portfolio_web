@@ -1,6 +1,8 @@
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
-import { ArrowRight, Mail, Sparkles, Code2, Brain, Cpu, Zap, Globe } from "lucide-react";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { ArrowRight, Mail, Sparkles, Code2, Brain, Cpu, Zap, Globe, FileText } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { SiGithub } from "react-icons/si";
+import { FaLinkedin, FaTwitter, FaWhatsapp } from "react-icons/fa";
 
 /* ── Typed cycling text ─────────────────────────────────────────────── */
 const ROLES = ["AI Engineer", "Software Developer", "ML Specialist", "Web Developer", "Automation Expert"];
@@ -99,7 +101,6 @@ function ParticleCanvas() {
         ctx.fillStyle = `rgba(0,188,212,${d.a * 0.5})`;
         ctx.fill();
       });
-      // connection lines
       for (let i = 0; i < dots.length; i++) {
         for (let j = i + 1; j < dots.length; j++) {
           const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
@@ -140,13 +141,10 @@ export function Hero() {
 
   return (
     <section id="home" className="relative min-h-screen flex items-center pt-20 overflow-hidden">
-
-      {/* Particle canvas bg */}
       <div className="absolute inset-0 z-0 opacity-70">
         <ParticleCanvas />
       </div>
 
-      {/* Aurora orbs */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         <motion.div
           className="absolute w-[700px] h-[700px] rounded-full"
@@ -167,7 +165,6 @@ export function Hero() {
           transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 4 }}
         />
 
-        {/* Dot grid */}
         <svg className="absolute inset-0 w-full h-full opacity-[0.035]">
           <defs>
             <pattern id="grid" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
@@ -178,13 +175,8 @@ export function Hero() {
         </svg>
       </div>
 
-      {/* Content */}
       <div className="container mx-auto px-6 lg:px-16 relative z-10 flex flex-col-reverse lg:flex-row items-center gap-14 lg:gap-24 py-16">
-
-        {/* ── LEFT: Text ── */}
         <div className="flex-1 text-center lg:text-left max-w-2xl mx-auto lg:mx-0">
-
-          {/* Pill */}
           <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-primary/30 text-sm text-primary font-semibold mb-7 cursor-default select-none"
@@ -197,7 +189,6 @@ export function Hero() {
             Available for Freelance Work
           </motion.div>
 
-          {/* Name */}
           <motion.h1
             initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.1 }}
             className="text-5xl md:text-6xl xl:text-7xl font-extrabold leading-[1.08] mb-5 tracking-tight"
@@ -213,7 +204,6 @@ export function Hero() {
             </motion.span>
           </motion.h1>
 
-          {/* Typed role */}
           <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
             className="text-2xl md:text-3xl font-bold mb-7 min-h-[2.5rem]"
@@ -221,7 +211,6 @@ export function Hero() {
             <TypedText />
           </motion.div>
 
-          {/* Description */}
           <motion.p
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
             className="text-base md:text-lg text-muted-foreground mb-10 leading-relaxed"
@@ -230,40 +219,69 @@ export function Hero() {
             automation solutions that turn complex ideas into reality.
           </motion.p>
 
-          {/* CTAs */}
           <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.42 }}
-            className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-14"
+            className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-8"
           >
             <motion.a
               href="#projects"
-              data-testid="button-view-projects"
               whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.97 }}
-              className="group relative inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-white overflow-hidden"
-              style={{ background: "linear-gradient(135deg, hsl(212 80% 42%), hsl(187 100% 45%), hsl(212 80% 42%))", backgroundSize: "200% 100%", boxShadow: "0 4px 30px hsl(187 100% 42% / 0.35)" }}
+              className="group relative inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-white overflow-hidden shadow-lg"
+              style={{ background: "linear-gradient(135deg, hsl(212 80% 42%), hsl(187 100% 45%), hsl(212 80% 42%))", backgroundSize: "200% 100%" }}
             >
               <motion.span
                 className="absolute inset-0 opacity-0 group-hover:opacity-100"
                 style={{ background: "linear-gradient(135deg, hsl(187 100% 45%), hsl(291 64% 42%))" }}
                 transition={{ duration: 0.3 }}
               />
-              <span className="relative">View Projects</span>
-              <ArrowRight size={18} className="relative group-hover:translate-x-1.5 transition-transform duration-200" />
+              <span className="relative z-10">View Projects</span>
+              <ArrowRight size={18} className="relative z-10 group-hover:translate-x-1.5 transition-transform duration-200" />
             </motion.a>
             <motion.a
               href="#contact"
-              data-testid="button-contact"
               whileHover={{ scale: 1.06, borderColor: "hsl(187 100% 42%)" }} whileTap={{ scale: 0.97 }}
               className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold border border-border bg-background/40 backdrop-blur-sm transition-colors duration-300 hover:bg-primary/8"
             >
               <Mail size={18} />
               <span>Contact Me</span>
             </motion.a>
+            <motion.a
+              href="#"
+              whileHover={{ scale: 1.06, borderColor: "hsl(291 64% 42%)" }} whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold border border-border bg-background/40 backdrop-blur-sm transition-colors duration-300 hover:bg-secondary/8"
+            >
+              <FileText size={18} />
+              <span>Download Resume</span>
+            </motion.a>
           </motion.div>
 
-          {/* Stats */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5 }}
+            className="flex items-center justify-center lg:justify-start gap-4 mb-14"
+          >
+            {[
+              { icon: SiGithub, href: "#" },
+              { icon: FaLinkedin, href: "#" },
+              { icon: FaTwitter, href: "#" },
+              { icon: FaWhatsapp, href: "#" }
+            ].map((social, idx) => {
+              const Icon = social.icon;
+              return (
+                <motion.a
+                  key={idx}
+                  href={social.href}
+                  whileHover={{ scale: 1.15, color: "hsl(187 100% 42%)" }}
+                  whileTap={{ scale: 0.95 }}
+                  className="w-10 h-10 rounded-full glass flex items-center justify-center text-muted-foreground transition-colors hover:border-primary/50"
+                >
+                  <Icon size={18} />
+                </motion.a>
+              )
+            })}
+          </motion.div>
+
           <motion.div
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.55 }}
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}
             className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t border-border/40"
           >
             {[
@@ -274,7 +292,7 @@ export function Hero() {
             ].map((s, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65 + i * 0.08 }}
+                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 + i * 0.1 }}
                 className="text-center lg:text-left group"
               >
                 <div className="text-3xl md:text-4xl font-extrabold text-foreground group-hover:gradient-text transition-all duration-300">
@@ -286,7 +304,6 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* ── RIGHT: Photo ── */}
         <motion.div
           initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.25 }}
           className="relative flex-shrink-0 flex items-center justify-center"
@@ -298,7 +315,6 @@ export function Hero() {
           }}
           onMouseLeave={() => { mouseX.set(0); mouseY.set(0); }}
         >
-          {/* Floating badges */}
           {BADGES.map((b, i) => {
             const Icon = b.icon;
             return (
@@ -321,18 +337,13 @@ export function Hero() {
             );
           })}
 
-          {/* 3D tilt wrapper */}
           <motion.div style={{ rotateY, rotateX, transformStyle: "preserve-3d" }} className="relative">
-
-            {/* Outer halo glow */}
             <motion.div
               className="absolute inset-[-20px] rounded-full blur-3xl pointer-events-none"
               style={{ background: "conic-gradient(from 0deg, hsl(187 100% 42% / 0.3), hsl(291 64% 42% / 0.2), hsl(212 80% 42% / 0.25), hsl(187 100% 42% / 0.3))" }}
               animate={{ rotate: [0, 360] }}
               transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
             />
-
-            {/* Ring 1: fast conic spin */}
             <motion.div
               className="absolute inset-[-6px] rounded-full"
               style={{ background: "conic-gradient(from 0deg, hsl(187 100% 42%), hsl(291 64% 42%), hsl(212 80% 42%), transparent, hsl(187 100% 42%))", padding: "3px" }}
@@ -341,15 +352,11 @@ export function Hero() {
             >
               <div className="w-full h-full rounded-full bg-background" />
             </motion.div>
-
-            {/* Ring 2: counter-spin dashed */}
             <motion.div
               className="absolute inset-[-16px] rounded-full border-2 border-dashed border-primary/20"
               animate={{ rotate: -360 }}
               transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
             />
-
-            {/* Ring 3: orbiting dots */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <OrbitDot radius={155} duration={6} delay={0} size={8} color="hsl(187 100% 55%)" />
               <OrbitDot radius={155} duration={6} delay={3} size={6} color="hsl(291 64% 60%)" />
@@ -357,17 +364,14 @@ export function Hero() {
               <OrbitDot radius={170} duration={9} delay={6}   size={7} color="hsl(187 100% 65%)" />
             </div>
 
-            {/* Profile image */}
             <div className="relative w-64 h-64 md:w-72 md:h-72 rounded-full overflow-hidden border-4 border-background z-10 shadow-2xl">
               <motion.img
                 src="/profile.png"
                 alt="MT Dev"
                 className="w-full h-full object-cover object-top"
-                data-testid="img-profile"
                 whileHover={{ scale: 1.06 }}
                 transition={{ duration: 0.4 }}
               />
-              {/* Shimmer overlay */}
               <motion.div
                 className="absolute inset-0 rounded-full pointer-events-none"
                 style={{ background: "linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%)" }}
@@ -376,7 +380,6 @@ export function Hero() {
               />
             </div>
 
-            {/* "Open to Work" badge */}
             <motion.div
               className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-2 rounded-full border border-green-500/35 text-xs font-bold text-green-400 whitespace-nowrap"
               style={{ background: "hsl(142 70% 10% / 0.85)", backdropFilter: "blur(12px)" }}
@@ -395,7 +398,6 @@ export function Hero() {
         </motion.div>
       </div>
 
-      {/* Scroll indicator */}
       <motion.div
         className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground z-10"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}
