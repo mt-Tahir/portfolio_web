@@ -1,101 +1,18 @@
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "framer-motion";
-import { Github, ExternalLink, ArrowUpRight, Star, Eye } from "lucide-react";
+import { Github, ExternalLink, ArrowUpRight, Star, Eye, CheckCircle, Clock, Wrench } from "lucide-react";
 import { useState, useRef } from "react";
+import { projects, CATEGORIES, COLOR_PALETTE, type Project } from "../../data/projects";
 
-const CATEGORIES = ["All", "AI / ML", "Web", "Desktop", "Tools"];
+/* ── Helpers ──────────────────────────────────────────────────────────── */
+function palette(index: number) {
+  return COLOR_PALETTE[index % COLOR_PALETTE.length];
+}
 
-const projects = [
-  {
-    id: 1,
-    title: "AI Chatbot Assistant",
-    subtitle: "Conversational AI with memory",
-    description:
-      "An intelligent conversational AI assistant with advanced NLP capabilities, long-term context retention, multi-turn dialogue, and sentiment analysis. Deployed via REST API with a React frontend.",
-    tech: ["Python", "TensorFlow", "NLP", "Flask", "React"],
-    category: "AI / ML",
-    featured: true,
-    stars: 128,
-    views: "2.4k",
-    color: "from-cyan-500 to-blue-600",
-    glow: "hsl(187 100% 42% / 0.25)",
-    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=900",
-  },
-  {
-    id: 2,
-    title: "AI Image Generator",
-    subtitle: "Text-to-image with Stable Diffusion",
-    description:
-      "Generate stunning high-resolution images from text prompts using fine-tuned Stable Diffusion models. Includes style presets, inpainting, and batch generation.",
-    tech: ["Python", "PyTorch", "Stable Diffusion", "React", "FastAPI"],
-    category: "AI / ML",
-    featured: false,
-    stars: 94,
-    views: "1.8k",
-    color: "from-violet-500 to-purple-600",
-    glow: "hsl(291 64% 42% / 0.25)",
-    image: "https://images.unsplash.com/photo-1686191128892-3b37013f7336?auto=format&fit=crop&q=80&w=900",
-  },
-  {
-    id: 3,
-    title: "Task Management System",
-    subtitle: "Enterprise task manager with AI",
-    description:
-      "Full-featured enterprise task manager with AI-based prioritization, team collaboration, Kanban boards, deadline tracking, and rich analytics dashboards.",
-    tech: ["C#", ".NET", "WPF", "SQL Server", "ML.NET"],
-    category: "Desktop",
-    featured: false,
-    stars: 67,
-    views: "980",
-    color: "from-emerald-500 to-teal-600",
-    glow: "hsl(160 84% 39% / 0.25)",
-    image: "https://images.unsplash.com/photo-1611224923853-80b023f02d71?auto=format&fit=crop&q=80&w=900",
-  },
-  {
-    id: 4,
-    title: "Inventory Management",
-    subtitle: "Real-time stock & forecasting",
-    description:
-      "Enterprise inventory system featuring real-time analytics, barcode scanning, supplier management, demand forecasting with ML, and automated reorder alerts.",
-    tech: ["C#", "WinForms", "SQL", "REST API", "Crystal Reports"],
-    category: "Desktop",
-    featured: false,
-    stars: 52,
-    views: "740",
-    color: "from-orange-500 to-amber-600",
-    glow: "hsl(25 95% 53% / 0.25)",
-    image: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&q=80&w=900",
-  },
-  {
-    id: 5,
-    title: "Portfolio Website",
-    subtitle: "Premium glassmorphism UI",
-    description:
-      "Modern responsive portfolio with glassmorphism cards, particle effects, Framer Motion animations, dark/light mode, and perfect Lighthouse scores.",
-    tech: ["React", "TypeScript", "Tailwind", "Framer Motion", "Vite"],
-    category: "Web",
-    featured: false,
-    stars: 113,
-    views: "3.1k",
-    color: "from-pink-500 to-rose-600",
-    glow: "hsl(330 80% 55% / 0.25)",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=900",
-  },
-  {
-    id: 6,
-    title: "Deep Learning Vision",
-    subtitle: "Real-time object detection",
-    description:
-      "Custom computer vision model for real-time image classification and multi-class object detection, trained on 50K+ images, achieving 94% accuracy on benchmark.",
-    tech: ["Python", "PyTorch", "OpenCV", "CUDA", "ONNX"],
-    category: "AI / ML",
-    featured: false,
-    stars: 88,
-    views: "1.2k",
-    color: "from-blue-500 to-indigo-600",
-    glow: "hsl(221 83% 53% / 0.25)",
-    image: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?auto=format&fit=crop&q=80&w=900",
-  },
-];
+const STATUS_STYLE: Record<string, { label: string; icon: React.ReactNode; cls: string }> = {
+  "Completed":   { label: "Completed",   icon: <CheckCircle size={10} />, cls: "text-emerald-400 bg-emerald-400/10 border-emerald-400/25" },
+  "In Progress": { label: "In Progress", icon: <Clock size={10} />,       cls: "text-amber-400  bg-amber-400/10  border-amber-400/25"  },
+  "Maintenance": { label: "Maintenance", icon: <Wrench size={10} />,      cls: "text-blue-400   bg-blue-400/10   border-blue-400/25"   },
+};
 
 /* ── 3D tilt card ─────────────────────────────────────────────────────── */
 function TiltCard({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -126,8 +43,11 @@ function TiltCard({ children, className }: { children: React.ReactNode; classNam
 }
 
 /* ── Featured project card ───────────────────────────────────────────── */
-function FeaturedCard({ project }: { project: typeof projects[0] }) {
+function FeaturedCard({ project, index }: { project: Project; index: number }) {
   const [hovered, setHovered] = useState(false);
+  const { glow } = palette(index);
+  const status = STATUS_STYLE[project.status] ?? STATUS_STYLE["Completed"];
+
   return (
     <motion.div
       layout
@@ -137,10 +57,7 @@ function FeaturedCard({ project }: { project: typeof projects[0] }) {
       transition={{ duration: 0.5 }}
       className="col-span-full"
     >
-      <TiltCard className="group relative rounded-3xl overflow-hidden border border-white/8 cursor-pointer"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      >
+      <TiltCard className="group relative rounded-3xl overflow-hidden border border-white/8 cursor-pointer">
         <div
           className="relative flex flex-col lg:flex-row min-h-[340px]"
           style={{ background: "hsl(225 40% 10%)" }}
@@ -150,7 +67,7 @@ function FeaturedCard({ project }: { project: typeof projects[0] }) {
           {/* Glow bg */}
           <motion.div
             className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-3xl"
-            style={{ background: `radial-gradient(ellipse at 30% 50%, ${project.glow}, transparent 70%)` }}
+            style={{ background: `radial-gradient(ellipse at 30% 50%, ${glow}, transparent 70%)` }}
           />
 
           {/* Image */}
@@ -165,19 +82,39 @@ function FeaturedCard({ project }: { project: typeof projects[0] }) {
             <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225_40%_10%)] to-transparent lg:hidden" />
 
             {/* Featured badge */}
-            <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white"
-              style={{ background: `linear-gradient(135deg, ${project.color.replace("from-", "").split(" ")[0]}, ${project.color.split("to-")[1]})` }}
-            >
+            <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600">
               <Star size={11} fill="white" /> Featured
+            </div>
+
+            {/* Year badge */}
+            <div className="absolute top-4 right-4 px-2.5 py-1 rounded-full text-xs font-bold text-white/80 bg-black/40 backdrop-blur-sm border border-white/10">
+              {project.year}
             </div>
           </div>
 
           {/* Content */}
           <div className="flex-1 p-8 lg:p-10 flex flex-col justify-center relative z-10">
-            <div className="text-xs font-bold uppercase tracking-widest text-primary mb-2">{project.category}</div>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="text-xs font-bold uppercase tracking-widest text-primary">{project.category}</div>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${status.cls}`}>
+                {status.icon} {status.label}
+              </span>
+            </div>
             <h4 className="text-2xl lg:text-3xl font-extrabold mb-1 text-foreground">{project.title}</h4>
             <p className="text-sm text-muted-foreground mb-1">{project.subtitle}</p>
-            <p className="text-muted-foreground text-sm leading-relaxed mb-6 max-w-md">{project.description}</p>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-4 max-w-md">{project.description}</p>
+
+            {/* Features */}
+            {project.features.length > 0 && (
+              <ul className="flex flex-col gap-1 mb-5">
+                {project.features.slice(0, 4).map((f, i) => (
+                  <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className="w-1 h-1 rounded-full bg-primary flex-shrink-0" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="flex flex-wrap gap-2 mb-8">
               {project.tech.map((t, i) => (
@@ -194,23 +131,25 @@ function FeaturedCard({ project }: { project: typeof projects[0] }) {
             </div>
 
             <div className="flex items-center gap-4">
-              <motion.a href="#" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}
+              <motion.a
+                href={project.liveDemo || "#"}
+                target={project.liveDemo && project.liveDemo !== "#" ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white text-sm shadow-lg"
                 style={{ background: `linear-gradient(135deg, hsl(212 80% 42%), hsl(187 100% 42%))`, boxShadow: "0 4px 20px hsl(187 100% 42% / 0.3)" }}
-                data-testid="button-featured-demo"
               >
                 <ExternalLink size={15} /> Live Demo
               </motion.a>
-              <motion.a href="#" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}
+              <motion.a
+                href={project.github || "#"}
+                target={project.github && project.github !== "#" ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm border border-border bg-background/50 backdrop-blur-sm hover:border-primary/40 transition-colors"
-                data-testid="button-featured-github"
               >
                 <Github size={15} /> GitHub
               </motion.a>
-              <div className="ml-auto hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1"><Star size={13} className="text-amber-400" /> {project.stars}</span>
-                <span className="flex items-center gap-1"><Eye size={13} className="text-primary" /> {project.views}</span>
-              </div>
             </div>
           </div>
         </div>
@@ -220,8 +159,11 @@ function FeaturedCard({ project }: { project: typeof projects[0] }) {
 }
 
 /* ── Regular project card ────────────────────────────────────────────── */
-function ProjectCard({ project, index }: { project: typeof projects[0]; index: number }) {
+function ProjectCard({ project, index }: { project: Project; index: number }) {
   const [hovered, setHovered] = useState(false);
+  const { glow } = palette(index);
+  const status = STATUS_STYLE[project.status] ?? STATUS_STYLE["Completed"];
+
   return (
     <motion.div
       layout
@@ -235,7 +177,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
           className="group relative flex flex-col h-full rounded-2xl border border-white/8 overflow-hidden cursor-pointer transition-shadow duration-300"
           style={{
             background: "hsl(225 40% 10%)",
-            boxShadow: hovered ? `0 20px 60px -10px ${project.glow}, 0 0 0 1px hsl(187 100% 42% / 0.15)` : "0 4px 24px rgba(0,0,0,0.3)",
+            boxShadow: hovered ? `0 20px 60px -10px ${glow}, 0 0 0 1px hsl(187 100% 42% / 0.15)` : "0 4px 24px rgba(0,0,0,0.3)",
           }}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
@@ -245,7 +187,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
             className="absolute inset-0 opacity-0 pointer-events-none rounded-2xl"
             animate={{ opacity: hovered ? 1 : 0 }}
             transition={{ duration: 0.35 }}
-            style={{ background: `radial-gradient(ellipse at 50% 0%, ${project.glow}, transparent 60%)` }}
+            style={{ background: `radial-gradient(ellipse at 50% 0%, ${glow}, transparent 60%)` }}
           />
 
           {/* Image */}
@@ -256,7 +198,6 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
               animate={{ scale: hovered ? 1.1 : 1 }}
               transition={{ duration: 0.55, ease: "easeOut" }}
             />
-            {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-[hsl(225_40%_10%)] via-transparent to-transparent" />
 
             {/* Category chip */}
@@ -267,10 +208,10 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
               </span>
             </div>
 
-            {/* Project number */}
-            <div className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-foreground/60"
+            {/* Year */}
+            <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[11px] font-bold text-white/70"
               style={{ background: "rgba(0,0,0,0.5)", backdropFilter: "blur(8px)" }}>
-              {String(project.id).padStart(2, "0")}
+              {project.year}
             </div>
 
             {/* Hover overlay arrow */}
@@ -292,7 +233,12 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
 
           {/* Body */}
           <div className="p-5 flex flex-col flex-1 relative z-10">
-            <h4 className="text-lg font-extrabold text-foreground mb-1 group-hover:text-primary transition-colors duration-300">{project.title}</h4>
+            <div className="flex items-center justify-between mb-1">
+              <h4 className="text-lg font-extrabold text-foreground group-hover:text-primary transition-colors duration-300">{project.title}</h4>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border flex-shrink-0 ml-2 ${status.cls}`}>
+                {status.icon} {status.label}
+              </span>
+            </div>
             <p className="text-xs text-primary/80 font-semibold mb-3">{project.subtitle}</p>
             <p className="text-muted-foreground text-sm leading-relaxed flex-1 mb-4">{project.description}</p>
 
@@ -310,22 +256,21 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
               )}
             </div>
 
-            {/* Stats + buttons */}
-            <div className="flex items-center gap-3 text-xs text-muted-foreground mb-4">
-              <span className="flex items-center gap-1"><Star size={12} className="text-amber-400" /> {project.stars}</span>
-              <span className="flex items-center gap-1"><Eye size={12} className="text-primary" /> {project.views}</span>
-            </div>
-
+            {/* Buttons */}
             <div className="flex gap-2 mt-auto">
               <motion.a
-                href="#" data-testid={`button-github-${project.id}`}
+                href={project.github || "#"}
+                target={project.github && project.github !== "#" ? "_blank" : undefined}
+                rel="noopener noreferrer"
                 whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
                 className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold border border-border bg-background/50 hover:border-primary/40 hover:text-primary transition-all duration-200"
               >
                 <Github size={14} /> GitHub
               </motion.a>
               <motion.a
-                href="#" data-testid={`button-demo-${project.id}`}
+                href={project.liveDemo || "#"}
+                target={project.liveDemo && project.liveDemo !== "#" ? "_blank" : undefined}
+                rel="noopener noreferrer"
                 whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
                 className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold text-white transition-all duration-200"
                 style={{ background: `linear-gradient(135deg, hsl(212 80% 42%), hsl(187 100% 42%))` }}
@@ -347,6 +292,9 @@ export function Projects() {
   const filtered = active === "All" ? projects : projects.filter(p => p.category === active);
   const featured = filtered.find(p => p.featured);
   const rest = filtered.filter(p => !p.featured);
+
+  // Index offset so color palette continues from where featured left off
+  const featuredIndex = projects.findIndex(p => p.featured);
 
   return (
     <section id="projects" className="py-28 relative overflow-hidden">
@@ -403,7 +351,6 @@ export function Projects() {
             <motion.button
               key={cat}
               onClick={() => setActive(cat)}
-              data-testid={`filter-${cat}`}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.97 }}
               className="relative px-5 py-2 rounded-full text-sm font-semibold transition-colors duration-200 cursor-pointer"
@@ -430,8 +377,13 @@ export function Projects() {
         {/* Grid */}
         <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence mode="popLayout">
-            {featured && active === "All" && <FeaturedCard key={featured.id} project={featured} />}
-            {rest.map((p, i) => <ProjectCard key={p.id} project={p} index={i} />)}
+            {featured && active === "All" && (
+              <FeaturedCard key={featured.id} project={featured} index={featuredIndex} />
+            )}
+            {rest.map((p, i) => {
+              const globalIndex = projects.indexOf(p);
+              return <ProjectCard key={p.id} project={p} index={globalIndex} />;
+            })}
           </AnimatePresence>
         </motion.div>
 
@@ -445,7 +397,6 @@ export function Projects() {
         >
           <motion.a
             href="#"
-            data-testid="button-view-all-projects"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold border border-border glass hover:border-primary/40 hover:text-primary transition-all duration-300 text-sm"
