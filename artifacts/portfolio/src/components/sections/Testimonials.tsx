@@ -66,7 +66,7 @@ export function Testimonials() {
       x: 0,
       opacity: 1,
       scale: 1,
-      transition: { duration: 0.5, type: "spring", stiffness: 300, damping: 30 }
+      transition: { duration: 0.5, type: "spring" as const, stiffness: 300, damping: 30 }
     },
     exit: (direction: number) => ({
       x: direction < 0 ? 100 : -100,

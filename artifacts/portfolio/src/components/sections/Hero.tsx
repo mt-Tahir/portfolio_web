@@ -23,6 +23,7 @@ function TypedText() {
       if (chars.length > 0) { const t = setTimeout(() => setChars(chars.slice(0, -1)), 35); return () => clearTimeout(t); }
       setDeleting(false); setIdx(p => (p + 1) % ROLES.length);
     }
+    return undefined;
   }, [chars, deleting, idx, pause]);
 
   return (
@@ -77,7 +78,7 @@ const BADGES = [
 /* ── Canvas particles ───────────────────────────────────────────────── */
 function ParticleCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const anim = useRef<number>();
+  const anim = useRef<number>(0);
 
   const run = useCallback(() => {
     const c = ref.current; if (!c) return;
