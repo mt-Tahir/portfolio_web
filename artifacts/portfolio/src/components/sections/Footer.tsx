@@ -14,7 +14,9 @@ export function Footer() {
           {/* Col 1: Brand */}
           <div className="space-y-6">
             <a href="#home" className="inline-block">
-              <img src="/mt-dev-logo.png" alt="MT Dev Logo" className="h-10 object-contain" />
+              <span className="inline-flex items-center justify-center w-10 h-10 rounded-full overflow-hidden bg-white shadow-lg shadow-primary/20 ring-2 ring-primary/50">
+                <img src="/mt-dev-logo.png" alt="MT Dev Logo" className="w-full h-full object-cover" />
+              </span>
             </a>
             <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
               Building premium AI-powered applications, enterprise software, and modern web experiences.

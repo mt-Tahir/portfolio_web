@@ -7,7 +7,7 @@ import { useState, useRef } from "react";
 import {
   SiReact, SiNextdotjs, SiTypescript, SiJavascript, SiPython,
   SiNodedotjs, SiTailwindcss, SiFlask, SiFastapi, SiMysql, SiDocker,
-  SiGit, SiGithub, SiFigma, SiAndroid, SiFlutter, SiVite, SiOpenai,
+  SiGit, SiGithub, SiFigma, SiAndroid, SiFlutter, SiVite,
   SiGoogle, SiDotnet, SiPytorch, SiTensorflow, SiExpress
 } from "react-icons/si";
 import { projects, CATEGORIES, COLOR_PALETTE, type Project } from "../../data/projects";
@@ -36,7 +36,7 @@ const TECH_ICONS: Record<string, React.ElementType> = {
   "android":          SiAndroid,
   "flutter":          SiFlutter,
   "vite":             SiVite,
-  "openai api":       SiOpenai,
+  "openai api":       Brain,
   "gemini api":       SiGoogle,
   "google gemini":    SiGoogle,
   "google":           SiGoogle,

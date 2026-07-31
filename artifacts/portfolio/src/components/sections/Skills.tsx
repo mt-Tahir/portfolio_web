@@ -2,11 +2,11 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   SiPython, SiJavascript, SiTypescript, SiHtml5, SiReact, SiNextdotjs, SiTailwindcss,
-  SiNodedotjs, SiExpress, SiPytorch, SiTensorflow, SiGoogle, SiOpenai, SiDotnet,
+  SiNodedotjs, SiExpress, SiPytorch, SiTensorflow, SiGoogle, SiDotnet,
   SiVite, SiGit, SiGithub, SiDocker, SiPostman, SiReplit, SiFigma,
   SiAndroid, SiFlutter, SiMysql
 } from "react-icons/si";
-import { Code2, Cpu, Palette, Terminal } from "lucide-react";
+import { Code2, Cpu, Palette, Terminal, Brain } from "lucide-react";
 
 const CATEGORIES = ["Frontend", "Backend", "AI & ML", "Programming", "Tools", "Mobile", "UI/UX"];
 
@@ -28,7 +28,7 @@ const SKILLS_DATA: Record<string, {name: string, level: number, icon: any, label
   ],
   "AI & ML": [
     { name: "Google Gemini API", level: 88, icon: SiGoogle, label: "Advanced" },
-    { name: "OpenAI API", level: 85, icon: SiOpenai, label: "Advanced" },
+    { name: "OpenAI API", level: 85, icon: Brain, label: "Advanced" },
     { name: "Prompt Engineering", level: 92, icon: SiPython, label: "Expert" },
     { name: "AI Agents", level: 80, icon: SiPython, label: "Advanced" },
     { name: "LLM Integration", level: 85, icon: SiPython, label: "Advanced" },

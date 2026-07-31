@@ -1,4 +1,4 @@
-# How to Add a Project to MT Dev Portfolio
+# How to Add a Project to Portfolio
 
 ## The only file you need to edit:
 ```

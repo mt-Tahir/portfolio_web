@@ -50,7 +50,9 @@ export function Navbar() {
     >
       <div className="container mx-auto px-6 lg:px-12 flex items-center justify-between">
         <a href="#home" className="flex items-center gap-3 relative z-10 group">
-          <img src="/mt-dev-logo.png" alt="MT Dev Logo" className="h-10 object-contain group-hover:scale-110 transition-transform" />
+          <span className="inline-flex items-center justify-center w-10 h-10 rounded-full overflow-hidden bg-white shadow-lg shadow-primary/20 ring-2 ring-primary/50">
+            <img src="/mt-dev-logo.png" alt="MT Dev Logo" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+          </span>
           <span className="font-bold text-xl tracking-tight hidden sm:block bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">MT Dev</span>
         </a>
 
